@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check frontend script syntax
+        run: node --check web/app.js
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend -> target
+      - name: Check formatting
+        run: cargo fmt --manifest-path backend/Cargo.toml -- --check
+      - name: Run clippy
+        run: cargo clippy --manifest-path backend/Cargo.toml --all-targets --all-features --locked --ignore-rust-version -- -D warnings
+      - name: Run tests
+        run: cargo test --manifest-path backend/Cargo.toml --locked --ignore-rust-version

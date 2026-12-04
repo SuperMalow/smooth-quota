@@ -1,0 +1,171 @@
+{
+  "manifestVersion": 2,
+  "name": "smooth-quota",
+  "displayName": "平滑周限调度",
+  "publisher": "smooth-quota",
+  "version": "0.1.0",
+  "description": "按 5/6/7 天及自定义周权重平滑分配 OpenAI 账号 7 天周限，达标自动暂停、次槽自动恢复，并支持手动追加单日平滑额度与剔除纳管",
+  "license": "Apache-2.0",
+  "author": "Smooth Quota Contributors",
+  "engines": {
+    "codex-proxy-rs": ">=3.55.0, <4.0.0"
+  },
+  "icon": "assets/icon.svg",
+  "main": "bin/plugin",
+  "runtime": "trustedProcess",
+  "contributes": {
+    "maintenance": {},
+    "management": {
+      "version": 2
+    }
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "title": "启用平滑管控",
+        "description": "关闭后不再自动暂停账号（不会自动恢复已暂停账号，可在管理页一键恢复）",
+        "default": true
+      },
+      "mode": {
+        "type": "string",
+        "title": "平滑模式",
+        "description": "6d 为默认平衡模式，5d 偏工作日，7d 均匀铺满 7 天，custom 使用下方周一至周日自定义权重",
+        "enum": [
+          "5d",
+          "6d",
+          "7d",
+          "custom"
+        ],
+        "default": "6d"
+      },
+      "checkIntervalMinutes": {
+        "type": "integer",
+        "title": "巡检间隔（分钟）",
+        "description": "分钟级读取宿主本地额度缓存并执行启停判定",
+        "minimum": 1,
+        "maximum": 60,
+        "default": 1
+      },
+      "weeklyCapPercent": {
+        "type": "number",
+        "title": "周目标上限（%）",
+        "description": "每个 7 天周期计划使用的最大百分比，默认 95% 预留防 429 边界",
+        "minimum": 10,
+        "maximum": 100,
+        "default": 95
+      },
+      "dailyHardCapPercent": {
+        "type": "number",
+        "title": "单日硬顶（%）",
+        "description": "单个 24h 槽内默认平滑允许的最大增量百分比，防止单日突发消耗",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 25
+      },
+      "customTargetDays": {
+        "type": "integer",
+        "title": "自定义模式目标天数",
+        "description": "仅在 custom 模式下生效，允许在周重置前提前用完周限的目标天数（1-7）",
+        "minimum": 1,
+        "maximum": 7,
+        "default": 7
+      },
+      "customWeights": {
+        "type": "array",
+        "title": "自定义周一至周日权重",
+        "description": "长度为 7 的数组，依次对应周一到周日（本机系统时间），0 表示当天不分配基础额度",
+        "minItems": 7,
+        "maxItems": 7,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "default": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "resources": {
+    "assets/icon.svg": "image/svg+xml",
+    "web/index.html": "text/html",
+    "web/app.js": "text/javascript",
+    "web/app.css": "text/css"
+  },
+  "state": [
+    {
+      "namespace": "pacer",
+      "schemaVersion": 1,
+      "schema": {
+        "type": "object",
+        "required": [
+          "excludedAccountIds",
+          "excludedGroupIds",
+          "accounts"
+        ],
+        "properties": {
+          "policyOverride": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "excludedAccountIds": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "excludedGroupIds": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "lastReconcileAtMs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lastReconcileSummary": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "accounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "maximumRecords": 1,
+      "maximumBytes": 262144,
+      "maximumValueBytes": 262144,
+      "migratesFrom": []
+    }
+  ]
+}
