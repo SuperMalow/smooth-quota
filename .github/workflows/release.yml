@@ -31,16 +31,12 @@ jobs:
         include:
           - runner: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-          - runner: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
-          - runner: macos-15
-            target: aarch64-apple-darwin
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
       RUST_MIN_STACK: 16777216
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
       - name: Validate plugin version matches tag
@@ -59,7 +55,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: backend -> target
       - name: Install pinned cpr-plugin CLI
@@ -74,7 +70,7 @@ jobs:
         env:
           EXTRA_CARGO_FLAGS: --ignore-rust-version
         run: bash scripts/package.sh "${{ matrix.target }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: plugin-${{ matrix.target }}
           path: |
@@ -88,15 +84,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: plugin-*
           path: dist
           merge-multiple: true
-      - name: Publish GitHub Release
+      - name: Publish plugin release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -106,8 +102,7 @@ jobs:
             release_flags=(--prerelease --latest=false)
           fi
           gh release create "$RELEASE_TAG" dist/*.tar.gz dist/*.sha256 \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "平滑周限调度 $RELEASE_TAG" \
             --generate-notes \
             "${release_flags[@]}"

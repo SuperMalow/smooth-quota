@@ -33,7 +33,7 @@ bash scripts/package.sh x86_64-unknown-linux-gnu
 
 ## GitHub Actions 自动打包与安装
 
-仓库已内置 [ci.yml](.github/workflows/ci.yml) 与 [release.yml](.github/workflows/release.yml)，推送与 `plugin.json` 中 `version` 一致的标签（如 `v0.1.0`）后会自动编译打包 `x86_64-unknown-linux-gnu`、`aarch64-unknown-linux-gnu`、`aarch64-apple-darwin` 三个平台的 `.tar.gz` 与 `.sha256` 并发布到 GitHub Release：
+仓库已内置 [ci.yml](.github/workflows/ci.yml) 与 [release.yml](.github/workflows/release.yml)，推送与 `plugin.json` 中 `version` 一致的标签（如 `v0.1.0`）后会自动编译打包 `x86_64-unknown-linux-gnu` 的 `.tar.gz` 与 `.sha256` 并发布到 GitHub Release：
 
 ```bash
 git tag v0.1.0
