@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "codex-proxy-plugin-smooth-quota"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "gateway-plugin-sdk",

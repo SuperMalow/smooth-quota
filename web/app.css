@@ -272,9 +272,9 @@ body {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(270px, 1.05fr) minmax(320px, 1.45fr);
-  gap: 20px;
-  padding: 20px 22px;
+  grid-template-columns: minmax(240px, 0.92fr) minmax(340px, 1.58fr);
+  gap: 18px;
+  padding: 18px 20px;
   align-items: stretch;
 }
 
@@ -321,18 +321,26 @@ body {
 
 .sq-hero-headline {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.25;
   color: var(--sq-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.sq-hero-sub {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: var(--sq-text-muted);
-  max-width: 44ch;
+.sq-hero-cap-pill {
+  font-family: var(--sq-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--sq-accent-soft);
+  color: var(--sq-accent);
+  border: 1px solid var(--sq-accent-border);
 }
 
 .sq-telemetry-meta {
@@ -1387,9 +1395,33 @@ html[data-theme="dark"] .sq-mode-card.active .sq-mode-code {
 /* Action Column */
 .sq-acc-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 6px;
   justify-content: flex-end;
+}
+
+.sq-btn-icon-excluded {
+  border-color: rgba(217, 119, 6, 0.36);
+  background: var(--sq-amber-soft);
+  color: var(--sq-amber);
+}
+
+.sq-btn-icon-excluded:hover:not(:disabled) {
+  border-color: var(--sq-amber);
+  background: var(--sq-amber-soft);
+}
+
+.sq-info-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--sq-amber);
+  background: var(--sq-amber-soft);
+  cursor: help;
 }
 
 .sq-fleet-list.grid-mode .sq-acc-actions {

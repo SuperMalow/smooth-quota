@@ -3,7 +3,7 @@
   "name": "smooth-quota",
   "displayName": "平滑周限调度",
   "publisher": "smooth-quota",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "按 5/6/7 天及自定义周权重平滑分配 OpenAI 账号 7 天周限，达标自动暂停、次槽自动恢复，并支持手动追加单日平滑额度与剔除纳管",
   "license": "Apache-2.0",
   "author": "Smooth Quota Contributors",

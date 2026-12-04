@@ -56,41 +56,41 @@
   const MODE_PRESETS = {
     '5d': {
       code: '5D',
-      title: '工作日密集',
-      desc: '前 5 槽平摊周限，周末权重 0.3，允许提前用尽',
+      title: '工作日',
+      desc: '前 5 槽 · 周末 0.3',
       weights: [1.0, 1.0, 1.0, 1.0, 1.0, 0.3, 0.3],
       targetDays: 5,
     },
     '6d': {
       code: '6D',
-      title: '平衡曲线',
-      desc: '工作日 1.0 / 周末 0.5，前 6 槽平滑、第 7 槽收尾',
+      title: '平衡',
+      desc: '前 6 槽 · 周末 0.5',
       weights: [1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.5],
       targetDays: 6,
     },
     '7d': {
       code: '7D',
-      title: '全域均衡',
-      desc: '7 天等权均匀平摊，极低波动与风控暴露',
+      title: '均衡',
+      desc: '7 槽等权',
       weights: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
       targetDays: 7,
     },
     custom: {
       code: 'CUSTOM',
-      title: '自定义权重',
-      desc: '可直接在上方曲线上拖拽塑形周一至周日每日权重',
+      title: '自定义',
+      desc: '曲线拖拽塑形',
       weights: null,
       targetDays: null,
     },
   };
 
   const STATUS_META = {
-    paused_by_plugin: { label: '插件已暂停', cls: 'paused_by_plugin', ico: 'pause' },
-    boosted: { label: '手动加额中', cls: 'boosted', ico: 'zap' },
-    active: { label: '运行中', cls: 'active', ico: 'activity' },
-    excluded: { label: '已剔除免控', cls: 'excluded', ico: 'shield-off' },
-    disabled_by_admin: { label: '非插件停用', cls: 'disabled_by_admin', ico: 'ban' },
-    no_weekly_quota: { label: '无周限快照', cls: 'no_weekly_quota', ico: 'clock' },
+    paused_by_plugin: { label: '暂停', cls: 'paused_by_plugin', ico: 'pause' },
+    boosted: { label: '加额', cls: 'boosted', ico: 'zap' },
+    active: { label: '启用', cls: 'active', ico: 'activity' },
+    excluded: { label: '免控', cls: 'excluded', ico: 'shield-off' },
+    disabled_by_admin: { label: '停用', cls: 'disabled_by_admin', ico: 'ban' },
+    no_weekly_quota: { label: '无快照', cls: 'no_weekly_quota', ico: 'clock' },
   };
 
   const uiState = {
@@ -892,64 +892,66 @@
       '<div class="sq-hero-inner">' +
       '<div class="sq-hero-left">' +
       '<div>' +
-      '<div class="sq-status-pill">' +
+      '<div class="sq-status-pill" title="' +
+      (ov.config.enabled ? '自动平滑运行中' : '自动暂停已关闭') +
+      '">' +
       '<span class="sq-live-dot' +
       (ov.config.enabled ? '' : ' off') +
       '"></span>' +
       '<span>' +
-      (ov.config.enabled ? '自动平滑运行中' : '自动暂停已关闭') +
+      (ov.config.enabled ? 'ACTIVE' : 'PAUSED') +
       ' · ' +
       escapeHtml(activePreset.code) +
       '</span>' +
       '</div>' +
-      '<h2 class="sq-hero-headline">' +
+      '<h2 class="sq-hero-headline" style="margin-top:10px">' +
+      '<span>' +
       escapeHtml(activePreset.title) +
-      ' · ' +
+      '</span>' +
+      '<span class="sq-hero-cap-pill" title="周目标上限">' +
       ov.config.weeklyCapPercent +
-      '% 周限护栏</h2>' +
-      '<p class="sq-hero-sub">基于各账号独立周重置时刻切分 7 个 24h 槽，分钟级被动读取本地额度快照，避免机械齐步与额外上游探测。</p>' +
+      '%</span>' +
+      '</h2>' +
       '</div>' +
       '<div>' +
       '<div class="sq-telemetry-meta">' +
-      '<span class="sq-meta-item">' +
+      '<span class="sq-meta-item" title="巡检间隔">' +
       icon('clock', 'sq-ico-sm') +
-      '<span>巡检周期 <strong>' +
+      '<strong>' +
       ov.config.checkIntervalMinutes +
-      'm</strong></span></span>' +
-      '<span class="sq-meta-item">' +
+      'm</strong></span>' +
+      '<span class="sq-meta-item" title="单日硬顶">' +
       icon('gauge', 'sq-ico-sm') +
-      '<span>单日硬顶 <strong>' +
+      '<strong>' +
       ov.config.dailyHardCapPercent +
-      '%</strong></span></span>' +
-      '<span class="sq-meta-item">' +
+      '%</strong></span>' +
+      '<span class="sq-meta-item" title="上次巡检">' +
       icon('calendar', 'sq-ico-sm') +
-      '<span>上次巡检 <strong>' +
+      '<strong>' +
       formatTime(ov.lastReconcileAtMs) +
-      '</strong></span></span>' +
+      '</strong></span>' +
       '</div>' +
       '<div class="sq-hero-actions" style="margin-top:12px">' +
-      '<button type="button" class="sq-btn sq-btn-primary" data-action="reconcile"' +
+      '<button type="button" class="sq-btn sq-btn-primary" title="立即执行全量巡检" data-action="reconcile"' +
       (uiState.busy ? ' disabled' : '') +
       '>' +
       icon('refresh-cw', uiState.busyAction === 'reconcile' ? 'sq-spin' : '') +
-      '<span>立即巡检</span></button>' +
-      '<button type="button" class="sq-btn" data-action="toggle-config">' +
+      '<span>巡检</span></button>' +
+      '<button type="button" class="sq-btn" title="展开或收起策略配置" data-action="toggle-config">' +
       icon('sliders') +
-      '<span>' +
-      (uiState.configExpanded ? '收起策略台' : '调参 / 切模式') +
-      '</span></button>' +
-      '<button type="button" class="sq-btn" data-action="reload"' +
+      '<span>策略</span></button>' +
+      '<button type="button" class="sq-btn sq-btn-icon" title="刷新视图" data-action="reload"' +
       (uiState.busy ? ' disabled' : '') +
       '>' +
       icon('activity') +
-      '<span>同步视图</span></button>' +
-      '<button type="button" class="sq-btn sq-btn-danger" data-action="open-restore-modal"' +
+      '</button>' +
+      '<button type="button" class="sq-btn sq-btn-danger" title="一键恢复全部插件暂停账号" data-action="open-restore-modal"' +
       (uiState.busy || pausedCount === 0 ? ' disabled' : '') +
       '>' +
       icon('rotate-ccw') +
-      '<span>一键恢复暂停号 (' +
+      '<span>' +
       pausedCount +
-      ')</span></button>' +
+      '</span></button>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -957,11 +959,11 @@
       '<div class="sq-curve-header">' +
       '<span class="sq-curve-title">' +
       icon('sparkles', 'sq-ico-sm') +
-      '<span>7 天平滑配额潮汐曲线</span></span>' +
+      '<span>7D 曲线</span></span>' +
       '<span class="sq-curve-hint">' +
       (isCustom
-        ? icon('sliders', 'sq-ico-sm') + '<span>上下拖拽节点实时塑形每日权重</span>'
-        : icon('calendar', 'sq-ico-sm') + '<span>本机今日：' + WEEKDAYS[getTodayWeekdayIndex()] + '</span>') +
+        ? icon('sliders', 'sq-ico-sm') + '<span>拖拽调权</span>'
+        : icon('calendar', 'sq-ico-sm') + '<span>' + WEEKDAYS[getTodayWeekdayIndex()] + '</span>') +
       '</span>' +
       '</div>' +
       '<div class="sq-curve-canvas-wrap">' +
@@ -973,12 +975,12 @@
       '<div class="sq-legend">' +
       '<span class="sq-legend-item"><span class="sq-legend-swatch" style="background:' +
       (isCustom ? 'var(--sq-violet)' : 'var(--sq-accent)') +
-      '"></span><span>平滑权重分布</span></span>' +
-      '<span class="sq-legend-item"><span class="sq-legend-swatch" style="background:var(--sq-emerald)"></span><span>本机今日高亮</span></span>' +
+      '"></span><span>权重</span></span>' +
+      '<span class="sq-legend-item"><span class="sq-legend-swatch" style="background:var(--sq-emerald)"></span><span>今日</span></span>' +
       '</div>' +
-      '<span>目标消耗周期：' +
+      '<span style="font-family:var(--sq-font-mono)">' +
       (isCustom ? cfg.customTargetDays : activePreset.targetDays) +
-      ' / 7 天</span>' +
+      ' / 7d</span>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -992,7 +994,7 @@
     const cards = [
       {
         key: 'all',
-        label: 'OpenAI 账号池',
+        label: '总账号',
         value: c.total || 0,
         ratio: 1,
         tone: 'sq-tone-accent',
@@ -1001,7 +1003,7 @@
       },
       {
         key: 'active',
-        label: '正常启用中',
+        label: '启用',
         value: c.active || 0,
         ratio: (c.active || 0) / total,
         tone: 'sq-tone-emerald',
@@ -1010,7 +1012,7 @@
       },
       {
         key: 'paused_by_plugin',
-        label: '插件已暂停',
+        label: '暂停',
         value: c.pausedByPlugin || 0,
         ratio: (c.pausedByPlugin || 0) / total,
         tone: 'sq-tone-amber',
@@ -1019,7 +1021,7 @@
       },
       {
         key: 'boosted',
-        label: '手动加额 (+1天)',
+        label: '加额',
         value: c.boosted || 0,
         ratio: (c.boosted || 0) / total,
         tone: 'sq-tone-violet',
@@ -1028,7 +1030,7 @@
       },
       {
         key: 'excluded',
-        label: '已剔除免控',
+        label: '免控',
         value: c.excluded || 0,
         ratio: (c.excluded || 0) / total,
         tone: 'sq-tone-muted',
@@ -1134,6 +1136,8 @@
               (g) =>
                 '<button type="button" class="sq-group-chip' +
                 (g.excluded ? ' excluded' : '') +
+                '" title="' +
+                (g.excluded ? '点击恢复管控' : '点击剔除管控') +
                 '" data-action="toggle-group" data-group-id="' +
                 escapeHtml(g.id) +
                 '" data-excluded="' +
@@ -1149,7 +1153,7 @@
                 '</button>'
             )
             .join('')
-        : '<span class="sq-section-desc">当前暂无 OpenAI 账号分组</span>';
+        : '<span class="sq-section-desc">—</span>';
 
     return (
       '<section class="sq-panel">' +
@@ -1158,30 +1162,24 @@
       '<div class="sq-section-icon">' +
       icon('sliders') +
       '</div>' +
-      '<div>' +
-      '<h3 class="sq-section-title">策略控制台' +
-      (ov.hasPolicyOverride ? ' · 已启用自定义配置' : '') +
+      '<h3 class="sq-section-title">策略' +
+      (ov.hasPolicyOverride ? ' · CUSTOM' : '') +
       '</h3>' +
-      '<div class="sq-section-desc">平滑模式、分钟级巡检周期、周目标护栏与分组免控规则</div>' +
       '</div>' +
-      '</div>' +
-      '<button type="button" class="sq-btn sq-btn-ghost sq-btn-sm" data-action="toggle-config">' +
+      '<button type="button" class="sq-btn sq-btn-ghost sq-btn-icon" title="' +
+      (uiState.configExpanded ? '收起策略面板' : '展开策略面板') +
+      '" data-action="toggle-config">' +
       icon(uiState.configExpanded ? 'chevron-up' : 'chevron-down') +
-      '<span>' +
-      (uiState.configExpanded ? '收起' : '展开配置') +
-      '</span></button>' +
+      '</button>' +
       '</div>' +
       (uiState.configExpanded
         ? '<div class="sq-section-body">' +
           '<div class="sq-toggle-row">' +
           '<div class="sq-toggle-meta">' +
           icon('power', cfg.enabled ? 'sq-tone-emerald' : 'sq-tone-muted') +
-          '<div>' +
-          '<div class="sq-toggle-title">自动平滑管控总开关</div>' +
-          '<div class="sq-toggle-sub">关闭后不再自动暂停账号；已暂停账号可随时通过顶部一键恢复</div>' +
+          '<div class="sq-toggle-title">自动管控</div>' +
           '</div>' +
-          '</div>' +
-          '<label class="sq-switch">' +
+          '<label class="sq-switch" title="开启或关闭自动暂停">' +
           '<input id="sq-cfg-enabled" type="checkbox"' +
           (cfg.enabled ? ' checked' : '') +
           ' />' +
@@ -1193,25 +1191,25 @@
           '</div>' +
           '<div class="sq-params-grid">' +
           '<div class="sq-field">' +
-          '<label class="sq-field-label" for="sq-cfg-interval"><span>巡检间隔</span><span class="sq-field-unit">1-60 MIN</span></label>' +
+          '<label class="sq-field-label" for="sq-cfg-interval"><span>巡检</span><span class="sq-field-unit">MIN</span></label>' +
           '<input id="sq-cfg-interval" class="sq-input" type="number" min="1" max="60" step="1" value="' +
           cfg.checkIntervalMinutes +
           '" />' +
           '</div>' +
           '<div class="sq-field">' +
-          '<label class="sq-field-label" for="sq-cfg-weekly-cap"><span>周目标上限</span><span class="sq-field-unit">10-100 %</span></label>' +
+          '<label class="sq-field-label" for="sq-cfg-weekly-cap"><span>周上限</span><span class="sq-field-unit">%</span></label>' +
           '<input id="sq-cfg-weekly-cap" class="sq-input" type="number" min="10" max="100" step="1" value="' +
           cfg.weeklyCapPercent +
           '" />' +
           '</div>' +
           '<div class="sq-field">' +
-          '<label class="sq-field-label" for="sq-cfg-daily-cap"><span>单日硬顶</span><span class="sq-field-unit">1-100 %</span></label>' +
+          '<label class="sq-field-label" for="sq-cfg-daily-cap"><span>日硬顶</span><span class="sq-field-unit">%</span></label>' +
           '<input id="sq-cfg-daily-cap" class="sq-input" type="number" min="1" max="100" step="1" value="' +
           cfg.dailyHardCapPercent +
           '" />' +
           '</div>' +
           '<div class="sq-field">' +
-          '<label class="sq-field-label" for="sq-cfg-target-days"><span>目标消耗天数</span><span class="sq-field-unit">1-7 DAYS</span></label>' +
+          '<label class="sq-field-label" for="sq-cfg-target-days"><span>目标天数</span><span class="sq-field-unit">D</span></label>' +
           '<input id="sq-cfg-target-days" class="sq-input" type="number" min="1" max="7" step="1" value="' +
           (isCustom ? cfg.customTargetDays : MODE_PRESETS[cfg.mode].targetDays) +
           '"' +
@@ -1220,34 +1218,36 @@
           '</div>' +
           '</div>' +
           '<div class="sq-weights-wrap">' +
-          '<div class="sq-field-label"><span>周一至周日权重矩阵（本机系统时间，0 表示休眠日）</span><span class="sq-field-unit">' +
-          (isCustom ? '支持上方曲线拖拽或直接输入' : '当前为预设模式只读预览') +
-          '</span></div>' +
+          '<div class="sq-field-label"><span class="sq-meta-item">' +
+          icon('calendar', 'sq-ico-sm') +
+          '周权重</span><span class="sq-field-unit">0 = REST</span></div>' +
           '<div class="sq-weights-grid">' +
           weightTiles +
           '</div>' +
           '</div>' +
           '<div class="sq-weights-wrap">' +
-          '<div class="sq-field-label"><span>按账号分组剔除管控</span><span class="sq-field-unit">点击切换免控状态</span></div>' +
+          '<div class="sq-field-label"><span class="sq-meta-item">' +
+          icon('layers', 'sq-ico-sm') +
+          '分组免控</span></div>' +
           '<div class="sq-group-bar">' +
           groupChips +
           '</div>' +
           '</div>' +
           '<div class="sq-config-footer">' +
-          '<span class="sq-section-desc">保存后立即触发一次全量对账，不重启插件进程。</span>' +
+          '<span class="sq-section-desc"></span>' +
           '<div class="sq-hero-actions">' +
           (ov.hasPolicyOverride
-            ? '<button type="button" class="sq-btn" data-action="reset-config"' +
+            ? '<button type="button" class="sq-btn sq-btn-icon" title="恢复宿主默认配置" data-action="reset-config"' +
               (uiState.busy ? ' disabled' : '') +
               '>' +
               icon('rotate-ccw') +
-              '<span>恢复宿主默认</span></button>'
+              '</button>'
             : '') +
-          '<button type="button" class="sq-btn sq-btn-primary" data-action="save-config"' +
+          '<button type="button" class="sq-btn sq-btn-primary" title="保存策略并立即执行巡检" data-action="save-config"' +
           (uiState.busy ? ' disabled' : '') +
           '>' +
           icon('check-circle') +
-          '<span>保存策略并巡检</span></button>' +
+          '<span>保存</span></button>' +
           '</div>' +
           '</div>' +
           '</div>'
@@ -1260,7 +1260,7 @@
     const meta = STATUS_META[acc.status] || { label: acc.status, cls: 'excluded', ico: 'info' };
     const badgeLabel =
       acc.status === 'boosted' && acc.slot && acc.slot.manualGrants > 0
-        ? '手动加额 +' + acc.slot.manualGrants + '天'
+        ? '+' + acc.slot.manualGrants + 'd'
         : meta.label;
 
     const busyRow = uiState.busy && uiState.pendingAccountId === acc.accountId;
@@ -1276,7 +1276,6 @@
           : Math.min(1, consumed / denom);
     }
 
-    // 7-slot timeline strip
     let slotStripHtml = '';
     if (acc.slot) {
       const cur = acc.slot.slotNumber;
@@ -1289,13 +1288,16 @@
           if (acc.status === 'paused_by_plugin') cls += ' paused';
           else if (acc.status === 'boosted') cls += ' boosted';
         }
-        segs.push('<div class="' + cls + '" title="第 ' + i + ' / 7 个 24h 槽"></div>');
+        segs.push('<div class="' + cls + '" title="S' + i + '/7"></div>');
       }
       slotStripHtml = '<div class="sq-slot-strip">' + segs.join('') + '</div>';
     }
 
-    // Telemetry block
-    let telemetryHtml = '<div class="sq-acc-telemetry"><span class="sq-section-desc">暂无宿主 7 天周限快照缓存（可点击右侧按需刷新）</span></div>';
+    let telemetryHtml =
+      '<div class="sq-acc-telemetry"><span class="sq-telemetry-foot"><span>' +
+      icon('clock', 'sq-ico-sm') +
+      '--</span></span></div>';
+
     if (acc.weeklyWindow) {
       const w = acc.weeklyWindow;
       const s = acc.slot;
@@ -1314,21 +1316,20 @@
         '<div class="sq-meter-row">' +
         '<span>' +
         (s
-          ? '第 <strong>' +
+          ? '<strong>S' +
             s.slotNumber +
-            '/7</strong> 槽 · ' +
+            '/7</strong> · ' +
             WEEKDAYS[s.weekdayIndex] +
-            ' (权重 ' +
-            s.weekdayWeight +
-            ')'
+            ' · w' +
+            s.weekdayWeight
           : w.cycleExpired
-          ? '周周期已重置，等待新快照'
-          : '7 天周限进度') +
+          ? 'RESET'
+          : '7D') +
         '</span>' +
-        '<span>当前 <strong>' +
+        '<span><strong>' +
         formatPct(w.usedPercent) +
         '</strong>' +
-        (s ? ' / 阈值 <strong>' + formatPct(s.stopThresholdPercent) + '</strong>' : '') +
+        (s ? ' / ' + formatPct(s.stopThresholdPercent) : '') +
         '</span>' +
         '</div>' +
         '<div class="sq-linear-track">' +
@@ -1340,30 +1341,35 @@
         (pinPct != null
           ? '<div class="sq-threshold-pin" style="left:' +
             pinPct +
-            '%" title="当前 24h 槽暂停阈值 ' +
+            '%" title="阈值 ' +
             formatPct(pinPct) +
             '"></div>'
           : '') +
         '</div>' +
         '<div class="sq-telemetry-foot">' +
         (s
-          ? '<span>' +
+          ? '<span title="本槽基线与剩余可用额度">' +
             icon('gauge', 'sq-ico-sm') +
-            '基线 ' +
             formatPct(s.baselineUsedPercent) +
-            ' · 槽余 ' +
+            ' · +' +
             formatPct(s.remainingInSlotPercent) +
             '</span>'
           : '') +
-        '<span>' +
+        '<span title="' +
+        (acc.status === 'paused_by_plugin' ? '预计自动开启倒计时' : '下一 24h 槽倒计时') +
+        '">' +
         icon('clock', 'sq-ico-sm') +
-        (acc.status === 'paused_by_plugin'
-          ? '预计开启 ' + formatCountdown(acc.nextResumeAtMs || (s && s.slotEndMs), nowMs)
-          : '下槽 ' + formatCountdown(s ? s.slotEndMs : w.resetAtMs, nowMs)) +
+        formatCountdown(
+          acc.status === 'paused_by_plugin'
+            ? acc.nextResumeAtMs || (s && s.slotEndMs)
+            : s
+            ? s.slotEndMs
+            : w.resetAtMs,
+          nowMs
+        ) +
         '</span>' +
-        '<span>' +
+        '<span title="7天周限重置时刻">' +
         icon('calendar', 'sq-ico-sm') +
-        '周重置 ' +
         formatTime(w.resetAtMs) +
         '</span>' +
         '</div>' +
@@ -1379,7 +1385,12 @@
       .map((name) => '<span class="sq-tag">' + escapeHtml(name) + '</span>')
       .join('');
 
-    const delayMs = Math.min(240, animIndex * 28);
+    const delayMs = Math.min(240, animIndex * 24);
+    const reasonTooltip = acc.pauseReason
+      ? acc.pauseReason
+      : acc.excludedByGroup && !acc.excludedByAccount
+      ? '由所属分组免控'
+      : '';
 
     return (
       '<article class="sq-acc-card status-' +
@@ -1397,45 +1408,44 @@
       '</span>' +
       '<span class="sq-badge ' +
       meta.cls +
-      '">' +
+      '"' +
+      (reasonTooltip ? ' title="' + escapeHtml(reasonTooltip) + '"' : '') +
+      '>' +
       icon(meta.ico, 'sq-ico-sm') +
       '<span>' +
       escapeHtml(badgeLabel) +
       '</span></span>' +
+      (acc.pauseReason
+        ? '<span class="sq-info-pin" title="' +
+          escapeHtml(acc.pauseReason) +
+          '">' +
+          icon('info', 'sq-ico-sm') +
+          '</span>'
+        : '') +
       '</div>' +
       '<div class="sq-acc-email">' +
       escapeHtml(acc.email || acc.accountId) +
       '</div>' +
       (groupTags ? '<div class="sq-group-tags">' + groupTags + '</div>' : '') +
-      (acc.pauseReason
-        ? '<div class="sq-pause-note">' +
-          icon('info', 'sq-ico-sm') +
-          '<span>' +
-          escapeHtml(acc.pauseReason) +
-          '</span></div>'
-        : '') +
-      (acc.excludedByGroup && !acc.excludedByAccount
-        ? '<div class="sq-pause-note" style="color:var(--sq-text-muted)">' +
-          icon('layers', 'sq-ico-sm') +
-          '<span>由所属分组免控</span></div>'
-        : '') +
       '</div>' +
       telemetryHtml +
       '<div class="sq-acc-actions">' +
       (canForceEnable
         ? '<button type="button" class="sq-btn sq-btn-sm ' +
           (acc.status === 'paused_by_plugin' ? 'sq-btn-primary' : 'sq-btn-boost') +
-          '" data-action="force-enable" data-account-id="' +
+          '" title="强制开启并追加 1 天平滑额度" data-action="force-enable" data-account-id="' +
           escapeHtml(acc.accountId) +
           '"' +
           (busyRow || uiState.busy ? ' disabled' : '') +
           '>' +
           icon(acc.status === 'paused_by_plugin' ? 'play' : 'plus', 'sq-ico-sm') +
-          '<span>' +
-          (acc.status === 'paused_by_plugin' ? '强制开启 +1天' : '追加 +1天') +
-          '</span></button>'
+          '<span>+1d</span></button>'
         : '') +
-      '<button type="button" class="sq-btn sq-btn-sm" data-action="toggle-exclude-account" data-account-id="' +
+      '<button type="button" class="sq-btn sq-btn-sm sq-btn-icon' +
+      (acc.excludedByAccount ? ' sq-btn-icon-excluded' : '') +
+      '" title="' +
+      (acc.excludedByAccount ? '恢复纳入平滑管控' : '剔除出插件管控') +
+      '" data-action="toggle-exclude-account" data-account-id="' +
       escapeHtml(acc.accountId) +
       '" data-excluded="' +
       (acc.excludedByAccount ? '1' : '0') +
@@ -1443,10 +1453,8 @@
       (busyRow || uiState.busy ? ' disabled' : '') +
       '>' +
       icon(acc.excludedByAccount ? 'shield-check' : 'shield-off', 'sq-ico-sm') +
-      '<span>' +
-      (acc.excludedByAccount ? '恢复纳管' : '剔除管控') +
-      '</span></button>' +
-      '<button type="button" class="sq-btn sq-btn-sm sq-btn-icon" title="手动刷新该账号上游额度快照" data-action="refresh-quota" data-account-id="' +
+      '</button>' +
+      '<button type="button" class="sq-btn sq-btn-sm sq-btn-icon" title="手动刷新上游额度快照" data-action="refresh-quota" data-account-id="' +
       escapeHtml(acc.accountId) +
       '"' +
       (busyRow || uiState.busy ? ' disabled' : '') +
@@ -1482,11 +1490,11 @@
     const c = ov.counts || {};
     const pills = [
       { key: 'all', label: '全部', count: c.total || 0 },
-      { key: 'paused_by_plugin', label: '插件已暂停', count: c.pausedByPlugin || 0 },
-      { key: 'active', label: '启用中', count: c.active || 0 },
-      { key: 'boosted', label: '手动加额', count: c.boosted || 0 },
-      { key: 'excluded', label: '已剔除', count: c.excluded || 0 },
-      { key: 'no_weekly_quota', label: '无周限', count: c.noWeeklyQuota || 0 },
+      { key: 'paused_by_plugin', label: '暂停', count: c.pausedByPlugin || 0 },
+      { key: 'active', label: '启用', count: c.active || 0 },
+      { key: 'boosted', label: '加额', count: c.boosted || 0 },
+      { key: 'excluded', label: '免控', count: c.excluded || 0 },
+      { key: 'no_weekly_quota', label: '无快照', count: c.noWeeklyQuota || 0 },
     ];
 
     const pillsHtml = pills
@@ -1513,7 +1521,7 @@
           '<div class="sq-empty-icon">' +
           icon('search', 'sq-ico-lg') +
           '</div>' +
-          '<div>没有匹配当前筛选条件的 OpenAI 账号</div>' +
+          '<div>暂无匹配账号</div>' +
           '</div>';
 
     return (
@@ -1521,7 +1529,7 @@
       '<div class="sq-fleet-toolbar">' +
       '<div class="sq-search-box">' +
       icon('search') +
-      '<input id="sq-search-input" class="sq-search-input" type="search" placeholder="搜索账号名称、邮箱或 ID…" value="' +
+      '<input id="sq-search-input" class="sq-search-input" type="search" placeholder="搜索账号…" value="' +
       escapeHtml(uiState.search) +
       '" />' +
       '</div>' +
@@ -1530,12 +1538,12 @@
       '<div class="sq-view-toggle">' +
       '<button type="button" class="sq-view-btn' +
       (uiState.viewMode === 'list' ? ' active' : '') +
-      '" data-action="set-view" data-view="list" title="遥测列表视图">' +
+      '" data-action="set-view" data-view="list" title="列表视图">' +
       icon('list', 'sq-ico-sm') +
       '</button>' +
       '<button type="button" class="sq-view-btn' +
       (uiState.viewMode === 'grid' ? ' active' : '') +
-      '" data-action="set-view" data-view="grid" title="沉浸卡片视图">' +
+      '" data-action="set-view" data-view="grid" title="卡片视图">' +
       icon('layout-grid', 'sq-ico-sm') +
       '</button>' +
       '</div>' +
@@ -1566,20 +1574,20 @@
       '<div class="sq-modal-icon">' +
       icon('alert-triangle', 'sq-ico-lg') +
       '</div>' +
-      '<h3 class="sq-modal-title">一键恢复全部插件暂停账号</h3>' +
-      '</div>' +
-      '<p class="sq-modal-desc">即将恢复 <strong>' +
+      '<h3 class="sq-modal-title">恢复全部暂停账号 (' +
       pausedCount +
-      '</strong> 个由本插件暂停的 OpenAI 账号（绝不影响管理员手动禁用的账号）。停用或卸载本插件前建议先执行此操作。</p>' +
+      ')</h3>' +
+      '</div>' +
+      '<p class="sq-modal-desc">仅恢复由本插件暂停的账号，不影响管理员手动停用的账号。</p>' +
       '<label class="sq-modal-check">' +
       '<input id="sq-modal-disable-pacing" type="checkbox" checked />' +
-      '<span>同时关闭“自动平滑管控”开关（防止下一分钟巡检再次自动暂停）</span>' +
+      '<span>同时关闭自动管控</span>' +
       '</label>' +
       '<div class="sq-modal-actions">' +
       '<button type="button" class="sq-btn" data-action="close-modal">取消</button>' +
       '<button type="button" class="sq-btn sq-btn-danger" data-action="confirm-restore-all">' +
       icon('rotate-ccw') +
-      '<span>确认全部恢复</span></button>' +
+      '<span>确认恢复</span></button>' +
       '</div>' +
       '</div>' +
       '</div>';
