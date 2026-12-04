@@ -3,14 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>平滑周限调度</title>
+    <title>Smooth Quota</title>
     <link rel="stylesheet" href="./app.css" />
   </head>
   <body>
-    <main id="app" class="sq-root">
-      <div class="sq-loading">正在加载平滑周限状态…</div>
+    <main id="app" class="sq-shell">
+      <div class="sq-skeleton-stage">
+        <div class="sq-skeleton-shimmer sq-sk-hero"></div>
+        <div class="sq-skeleton-grid">
+          <div class="sq-skeleton-shimmer sq-sk-card"></div>
+          <div class="sq-skeleton-shimmer sq-sk-card"></div>
+          <div class="sq-skeleton-shimmer sq-sk-card"></div>
+        </div>
+      </div>
     </main>
-    <div id="sq-toast" class="sq-toast" role="status" aria-live="polite"></div>
+    <div id="sq-modal-root"></div>
+    <div id="sq-toast-stack" class="sq-toast-stack" role="status" aria-live="polite"></div>
     <script defer src="./app.js"></script>
   </body>
 </html>
